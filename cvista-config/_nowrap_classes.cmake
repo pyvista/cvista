@@ -89,7 +89,6 @@ set(CVISTA_NOWRAP_CLASSES
   vtkAvatar
   vtkAxesTransformRepresentation
   vtkAxesTransformWidget
-  vtkAxisAlignedReflectionFilter
   vtkAxisAlignedTransformFilter
   vtkAxisExtended
   vtkBackgroundColorMonitor
@@ -181,7 +180,6 @@ set(CVISTA_NOWRAP_CLASSES
   vtkCompositeCutter
   vtkCompositeDataDisplayAttributesLegacy
   vtkCompositeDataReader
-  vtkCompositeDataSetAlgorithm
   vtkCompositeDataWriter
   vtkCompositeDoubleArray
   vtkCompositeFloatArray
