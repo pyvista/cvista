@@ -30,6 +30,24 @@ from cvista.vtkFiltersSources import vtkSphereSource
 s = vtkSphereSource(); s.Update()
 ap = vtkAppendPolyData(); ap.AddInputData(s.GetOutput()); ap.Update()
 print("  core offline pipeline OK, points:", ap.GetOutput().GetNumberOfPoints())
+# PyVista reflects unstructured grids through the flat API. An unwrapped
+# filter is absent from the index, so the exhaustive lookup below misses it.
+append = cvista.vtkAppendFilter()
+append.AddInputData(s.GetOutput())
+append.Update()
+grid = append.GetOutput()
+reflect = cvista.vtkAxisAlignedReflectionFilter()
+reflect.SetInputData(grid)
+reflect.SetPlaneModeToXMin()
+reflect.SetCopyInput(False)
+reflect.Update()
+reflected = reflect.GetOutput().GetPartitionAsDataObject(0, 0)
+assert reflected.GetNumberOfCells() == grid.GetNumberOfCells() > 0
+# PyVista uses the reversed winding, discarding the reflected coordinates.
+before = grid.GetCell(0)
+after = reflected.GetCell(0)
+assert [after.GetPointId(i) for i in range(3)] == [before.GetPointId(i) for i in (0, 2, 1)]
+print("  core unstructured grid reflection OK")
 # Every IO module (and rendering) must be absent from core.
 for absent in ("vtkRenderingCore", "vtkIOCore", "vtkIOXML", "vtkIOLegacy",
                "vtkIOImage", "vtkIOGeometry", "vtkIOPLY", "vtkIOExodus"):
